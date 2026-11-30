@@ -1,0 +1,9 @@
+# Terraform plugins (large, re-downloadable)
+.terraform/
+
+# State files (contain resource details and can contain secrets)
+*.tfstate
+*.tfstate.*
+
+# Secret values
+*.tfvars
