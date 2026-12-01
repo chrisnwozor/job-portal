@@ -37,9 +37,9 @@ resource "azurerm_linux_virtual_machine" "web" {
   network_interface_ids           = [azurerm_network_interface.web.id]
 
   custom_data = base64encode(templatefile("${path.module}/web-init.yaml", {
-    kv_name   = azurerm_key_vault.main.name
-    db_host   = azurerm_postgresql_flexible_server.main.fqdn
-    site_host = azurerm_public_ip.web.fqdn
+    kv_name    = azurerm_key_vault.main.name
+    db_host    = azurerm_postgresql_flexible_server.main.fqdn
+    site_host  = azurerm_public_ip.web.fqdn
     le_email   = var.letsencrypt_email
     le_staging = var.letsencrypt_staging
   }))
