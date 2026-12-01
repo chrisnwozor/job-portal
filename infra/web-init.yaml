@@ -1,7 +1,7 @@
 #cloud-config
 write_files:
   - path: /opt/jobportal.env
-    permissions: '0600'
+    permissions: "0600"
     content: |
       POSTGRES_URL=postgres://pgadmin:${db_password}@${db_host}:5432/jobportal?sslmode=require
       AUTH_URL=http://${site_host}/api/auth
@@ -37,7 +37,7 @@ write_files:
       }
 
   - path: /opt/setup.sh
-    permissions: '0755'
+    permissions: "0755"
     content: |
       #!/bin/bash
       set -e
@@ -69,6 +69,8 @@ write_files:
       # 5. Fill the database, then build
       (npx next dev -p 3001 > /var/log/jobportal-dev.log 2>&1 &)
       sleep 60
+      curl -s --max-time 300 http://localhost:3001/seed || true
+      sleep 5
       curl -s --max-time 300 http://localhost:3001/seed
       pkill -f "next dev" || true
       npm run build
