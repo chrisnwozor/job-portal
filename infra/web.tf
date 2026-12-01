@@ -36,6 +36,17 @@ resource "azurerm_linux_virtual_machine" "web" {
   disable_password_authentication = false
   network_interface_ids           = [azurerm_network_interface.web.id]
 
+  custom_data = base64encode(templatefile("${path.module}/web-init.yaml", {
+    db_password = var.db_admin_password
+    db_host     = azurerm_postgresql_flexible_server.main.fqdn
+    site_host   = azurerm_public_ip.web.fqdn
+  }))
+
+  depends_on = [
+    azurerm_postgresql_flexible_server_configuration.extensions,
+    azurerm_linux_virtual_machine.router,
+  ]
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "StandardSSD_LRS"

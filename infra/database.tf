@@ -49,3 +49,10 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgres_app" {
   private_dns_zone_name = azurerm_private_dns_zone.postgres.name
   virtual_network_id    = azurerm_virtual_network.app.id
 }
+
+# ALLOW THE uuid-ossp EXTENSION
+resource "azurerm_postgresql_flexible_server_configuration" "extensions" {
+  name      = "azure.extensions"
+  server_id = azurerm_postgresql_flexible_server.main.id
+  value     = "UUID-OSSP"
+}

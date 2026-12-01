@@ -15,7 +15,7 @@ resource "azurerm_network_security_group" "web" {
     source_address_prefix      = "Internet"
     destination_address_prefix = "*"
   }
-    security_rule {
+  security_rule {
     name                       = "Allow-HTTP-Inbound"
     priority                   = 110
     direction                  = "Inbound"
