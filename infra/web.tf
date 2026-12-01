@@ -40,6 +40,8 @@ resource "azurerm_linux_virtual_machine" "web" {
     kv_name   = azurerm_key_vault.main.name
     db_host   = azurerm_postgresql_flexible_server.main.fqdn
     site_host = azurerm_public_ip.web.fqdn
+    le_email   = var.letsencrypt_email
+    le_staging = var.letsencrypt_staging
   }))
 
   depends_on = [
@@ -85,5 +87,5 @@ resource "azurerm_dev_test_global_vm_shutdown_schedule" "web" {
 
 # PRINT THE WEBSITE ADDRESS
 output "web_url" {
-  value = "http://${azurerm_public_ip.web.fqdn}"
+  value = "https://${azurerm_public_ip.web.fqdn}"
 }

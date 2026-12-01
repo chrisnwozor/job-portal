@@ -39,3 +39,14 @@ variable "db_admin_password" {
   type        = string
   sensitive   = true
 }
+
+variable "letsencrypt_email" {
+  description = "Email for Let's Encrypt expiry notices"
+  type        = string
+}
+
+variable "letsencrypt_staging" {
+  description = "true = test certificates (no rate limit, browser warning)"
+  type        = bool
+  default     = true
+}

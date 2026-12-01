@@ -3,7 +3,7 @@ write_files:
   - path: /opt/jobportal.env
     permissions: "0600"
     content: |
-      AUTH_URL=http://${site_host}/api/auth
+      AUTH_URL=https://${site_host}/api/auth
       AUTH_TRUST_HOST=true
 
   - path: /etc/systemd/system/jobportal.service
@@ -26,7 +26,7 @@ write_files:
     content: |
       server {
           listen 80 default_server;
-          server_name _;
+          server_name ${site_host};
           location / {
               proxy_pass http://127.0.0.1:3000;
               proxy_set_header Host $host;
@@ -88,6 +88,9 @@ write_files:
       systemctl daemon-reload
       systemctl enable --now jobportal
       nginx -t && systemctl reload nginx
+      # 7. HTTPS certificate (Let's Encrypt)
+      apt-get install -y certbot python3-certbot-nginx
+      certbot --nginx -d ${site_host} --non-interactive --agree-tos -m ${le_email} --redirect %{ if le_staging }--test-cert%{ endif }
       echo "SETUP COMPLETE"
 
 runcmd:
