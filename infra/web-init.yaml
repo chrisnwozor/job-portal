@@ -3,7 +3,6 @@ write_files:
   - path: /opt/jobportal.env
     permissions: "0600"
     content: |
-      POSTGRES_URL=postgres://pgadmin:${db_password}@${db_host}:5432/jobportal?sslmode=require
       AUTH_URL=http://${site_host}/api/auth
       AUTH_TRUST_HOST=true
 
@@ -56,6 +55,15 @@ write_files:
       git clone https://github.com/chrisnwozor/job-portal.git /opt/job-portal
       cd /opt/job-portal
       cp /opt/jobportal.env .env
+      # Get the database password from Key Vault using the VM's identity
+      DB_PASSWORD=""
+      for i in $(seq 1 30); do
+        TOKEN=$(curl -s -H "Metadata: true" "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fvault.azure.net" | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))" 2>/dev/null || true)
+        DB_PASSWORD=$(curl -s -H "Authorization: Bearer $TOKEN" "https://${kv_name}.vault.azure.net/secrets/db-admin-password?api-version=7.4" | python3 -c "import sys,json; print(json.load(sys.stdin).get('value',''))" 2>/dev/null || true)
+        [ -n "$DB_PASSWORD" ] && break
+        sleep 20
+      done
+      echo "POSTGRES_URL=postgres://pgadmin:$DB_PASSWORD@${db_host}:5432/jobportal?sslmode=require" >> .env
       echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env
       chmod 600 .env
       npm install

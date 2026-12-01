@@ -37,14 +37,15 @@ resource "azurerm_linux_virtual_machine" "web" {
   network_interface_ids           = [azurerm_network_interface.web.id]
 
   custom_data = base64encode(templatefile("${path.module}/web-init.yaml", {
-    db_password = var.db_admin_password
-    db_host     = azurerm_postgresql_flexible_server.main.fqdn
-    site_host   = azurerm_public_ip.web.fqdn
+    kv_name   = azurerm_key_vault.main.name
+    db_host   = azurerm_postgresql_flexible_server.main.fqdn
+    site_host = azurerm_public_ip.web.fqdn
   }))
 
   depends_on = [
     azurerm_postgresql_flexible_server_configuration.extensions,
     azurerm_linux_virtual_machine.router,
+    azurerm_key_vault_secret.db_password
   ]
 
   os_disk {
@@ -61,6 +62,10 @@ resource "azurerm_linux_virtual_machine" "web" {
 
   boot_diagnostics {}
   tags = local.common_tags
+
+  identity {
+    type = "SystemAssigned"
+  }
 }
 
 # AUTO-SHUTDOWN
