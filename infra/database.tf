@@ -22,6 +22,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
   sku_name                      = "GP_Standard_D2ds_v5"
   storage_mb                    = 32768
   backup_retention_days         = 7
+  geo_redundant_backup_enabled  = false
   administrator_login           = "pgadmin"
   administrator_password        = var.db_admin_password
   delegated_subnet_id           = azurerm_subnet.postgres.id
