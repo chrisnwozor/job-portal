@@ -4,8 +4,8 @@ locals {
     environment = var.environment
   }
 
-  # dev keeps the original names; other environments get "-prod" etc.
-  name_suffix = var.environment == "dev" ? "" : "-${var.environment}"
+  # every environment adds its own name: -dev, -prod
+  name_suffix = "-${var.environment}"
 }
 
 resource "azurerm_resource_group" "lz" {
