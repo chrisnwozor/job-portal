@@ -162,3 +162,13 @@ resource "azurerm_monitor_metric_alert" "site_down" {
 
   tags = local.common_tags
 }
+
+resource "azurerm_monitor_diagnostic_setting" "postgres" {
+  name                       = "diag-postgres"
+  target_resource_id         = azurerm_postgresql_flexible_server.main.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+
+  enabled_log {
+    category = "PostgreSQLLogs"
+  }
+}

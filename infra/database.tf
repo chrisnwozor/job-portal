@@ -57,3 +57,11 @@ resource "azurerm_postgresql_flexible_server_configuration" "extensions" {
   server_id = azurerm_postgresql_flexible_server.main.id
   value     = "UUID-OSSP"
 }
+
+resource "azurerm_postgresql_flexible_server_configuration" "log_statement" {
+  name      = "log_statement"
+  server_id = azurerm_postgresql_flexible_server.main.id
+  value     = "mod"
+
+  depends_on = [azurerm_postgresql_flexible_server_configuration.extensions]
+}
