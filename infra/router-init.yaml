@@ -7,9 +7,9 @@ write_files:
 runcmd:
   - sysctl -p /etc/sysctl.d/99-ipforward.conf
   - iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-  - iptables -A FORWARD -s 10.1.2.0/24 -d 10.2.1.0/24 -j ACCEPT
-  - iptables -A FORWARD -s 10.1.3.0/24 -d 10.2.2.0/24 -p tcp --dport 5432 -j ACCEPT
-  - iptables -A FORWARD -s 10.1.1.0/24 -d 10.2.2.0/24 -p tcp --dport 5432 -j ACCEPT
+  - iptables -A FORWARD -s ${api_prefix} -d ${db_prefix} -j ACCEPT
+  - iptables -A FORWARD -s ${appsvc_prefix} -d ${postgres_prefix} -p tcp --dport 5432 -j ACCEPT
+  - iptables -A FORWARD -s ${web_prefix} -d ${postgres_prefix} -p tcp --dport 5432 -j ACCEPT
   - 'iptables -A FORWARD -j LOG --log-prefix "FW-DROP: "'
   - iptables -P FORWARD DROP
   - iptables-save > /etc/iptables.rules

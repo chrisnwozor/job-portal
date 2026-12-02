@@ -50,3 +50,24 @@ variable "letsencrypt_staging" {
   type        = bool
   default     = false
 }
+
+
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+
+variable "hub_address_space" {
+  type    = string
+  default = "10.0.0.0/16"
+}
+
+variable "app_address_space" {
+  type    = string
+  default = "10.1.0.0/16"
+}
+
+variable "data_address_space" {
+  type    = string
+  default = "10.2.0.0/16"
+}

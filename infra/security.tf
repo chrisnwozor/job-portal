@@ -32,7 +32,7 @@ resource "azurerm_network_security_group" "web" {
 
 # ATTACH NSG WEB -> SNET WEB
 resource "azurerm_subnet_network_security_group_association" "web" {
-  subnet_id                 = azurerm_subnet.web.id
+  subnet_id                 = module.network.subnet_web_id
   network_security_group_id = azurerm_network_security_group.web.id
 }
 
@@ -50,7 +50,7 @@ resource "azurerm_network_security_group" "api" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "8080"
-    source_address_prefix      = "10.1.1.0/24"
+    source_address_prefix      = module.network.web_prefix
     destination_address_prefix = "*"
   }
 
@@ -83,7 +83,7 @@ resource "azurerm_network_security_group" "api" {
 
 #NSGAPI to snet API
 resource "azurerm_subnet_network_security_group_association" "api" {
-  subnet_id                 = azurerm_subnet.api.id
+  subnet_id                 = module.network.subnet_api_id
   network_security_group_id = azurerm_network_security_group.api.id
 
 }
@@ -102,7 +102,7 @@ resource "azurerm_network_security_group" "db" {
     protocol                   = "*"
     source_port_range          = "*"
     destination_port_range     = "*"
-    source_address_prefix      = "10.1.2.0/24"
+    source_address_prefix      = module.network.api_prefix
     destination_address_prefix = "*"
   }
 
@@ -135,7 +135,7 @@ resource "azurerm_network_security_group" "db" {
 
 #NSGDB to snet DB
 resource "azurerm_subnet_network_security_group_association" "db" {
-  subnet_id                 = azurerm_subnet.db.id
+  subnet_id                 = module.network.subnet_db_id
   network_security_group_id = azurerm_network_security_group.db.id
 
 }
@@ -154,7 +154,7 @@ resource "azurerm_network_security_group" "postgres" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "5432"
-    source_address_prefixes    = ["10.1.1.0/24", "10.1.3.0/24"]
+    source_address_prefixes    = [module.network.web_prefix, module.network.appsvc_prefix]
     destination_address_prefix = "*"
   }
 
@@ -187,7 +187,7 @@ resource "azurerm_network_security_group" "postgres" {
 
 #NSGPostgres to snet Postgres
 resource "azurerm_subnet_network_security_group_association" "postgres" {
-  subnet_id                 = azurerm_subnet.postgres.id
+  subnet_id                 = module.network.subnet_postgres_id
   network_security_group_id = azurerm_network_security_group.postgres.id
 
 }

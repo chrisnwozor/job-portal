@@ -6,9 +6,9 @@ resource "azurerm_route_table" "app" {
 
   route {
     name                   = "to-data-via-router"
-    address_prefix         = "10.2.0.0/16"
+    address_prefix         = module.network.data_address_space
     next_hop_type          = "VirtualAppliance"
-    next_hop_in_ip_address = "10.0.1.4"
+    next_hop_in_ip_address = module.network.router_ip
   }
 
   tags = local.common_tags
@@ -16,13 +16,13 @@ resource "azurerm_route_table" "app" {
 
 # ATTACH RT-APP -> SNET WEB
 resource "azurerm_subnet_route_table_association" "web" {
-  subnet_id      = azurerm_subnet.web.id
+  subnet_id      = module.network.subnet_web_id
   route_table_id = azurerm_route_table.app.id
 }
 
 # ATTACH RT-APP -> SNET API
 resource "azurerm_subnet_route_table_association" "api" {
-  subnet_id      = azurerm_subnet.api.id
+  subnet_id      = module.network.subnet_api_id
   route_table_id = azurerm_route_table.app.id
 }
 
@@ -34,9 +34,9 @@ resource "azurerm_route_table" "data" {
 
   route {
     name                   = "to-app-via-router"
-    address_prefix         = "10.1.0.0/16"
+    address_prefix         = module.network.app_address_space
     next_hop_type          = "VirtualAppliance"
-    next_hop_in_ip_address = "10.0.1.4"
+    next_hop_in_ip_address = module.network.router_ip
   }
 
   tags = local.common_tags
@@ -45,18 +45,18 @@ resource "azurerm_route_table" "data" {
 
 #attach rt-data to snet-db
 resource "azurerm_subnet_route_table_association" "db" {
-  subnet_id      = azurerm_subnet.db.id
+  subnet_id      = module.network.subnet_db_id
   route_table_id = azurerm_route_table.data.id
 }
 
 # ATTACH RT-APP -> SNET APPSVC
 resource "azurerm_subnet_route_table_association" "appsvc" {
-  subnet_id      = azurerm_subnet.appsvc.id
+  subnet_id      = module.network.subnet_appsvc_id
   route_table_id = azurerm_route_table.app.id
 }
 
 # ATTACH RT-DATA -> SNET POSTGRES
 resource "azurerm_subnet_route_table_association" "postgres" {
-  subnet_id      = azurerm_subnet.postgres.id
+  subnet_id      = module.network.subnet_postgres_id
   route_table_id = azurerm_route_table.data.id
 }

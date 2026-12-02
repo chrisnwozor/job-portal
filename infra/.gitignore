@@ -7,3 +7,5 @@
 
 # Secret values
 *.tfvars
+# env answer sheets hold no secrets - commit them
+!env/*.tfvars

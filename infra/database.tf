@@ -10,12 +10,12 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgres_data" {
   name                  = "link-postgres-data"
   resource_group_name   = azurerm_resource_group.lz.name
   private_dns_zone_name = azurerm_private_dns_zone.postgres.name
-  virtual_network_id    = azurerm_virtual_network.data.id
+  virtual_network_id    = module.network.vnet_data_id
 }
 
 # THE DATABASE SERVER
 resource "azurerm_postgresql_flexible_server" "main" {
-  name                          = "psql-jobportal-cn"
+  name                          = "psql-jobportal-cn${local.name_suffix}"
   location                      = azurerm_resource_group.lz.location
   resource_group_name           = azurerm_resource_group.lz.name
   version                       = "16"
@@ -25,7 +25,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
   geo_redundant_backup_enabled  = false
   administrator_login           = "pgadmin"
   administrator_password        = var.db_admin_password
-  delegated_subnet_id           = azurerm_subnet.postgres.id
+  delegated_subnet_id           = module.network.subnet_postgres_id
   private_dns_zone_id           = azurerm_private_dns_zone.postgres.id
   public_network_access_enabled = false
   tags                          = local.common_tags
@@ -48,7 +48,7 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgres_app" {
   name                  = "link-postgres-app"
   resource_group_name   = azurerm_resource_group.lz.name
   private_dns_zone_name = azurerm_private_dns_zone.postgres.name
-  virtual_network_id    = azurerm_virtual_network.app.id
+  virtual_network_id    = module.network.vnet_app_id
 }
 
 # ALLOW THE uuid-ossp EXTENSION

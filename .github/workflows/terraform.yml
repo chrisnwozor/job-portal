@@ -14,18 +14,27 @@ on:
           - apply
           - destroy
         default: plan
+      environment:
+        description: "Which environment?"
+        type: choice
+        options:
+          - dev
+          - prod
+        default: dev
 
 permissions:
   id-token: write
   contents: read
 
-concurrency: terraform
+concurrency: terraform-${{ inputs.environment || 'dev' }}
 
 env:
   ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
   ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
   ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
   ARM_USE_OIDC: "true"
+  TF_ENV: ${{ inputs.environment || 'dev' }}
+  STATE_KEY: ${{ inputs.environment == 'prod' && 'landing-zone-prod.tfstate' || 'landing-zone.tfstate' }}
   TF_VAR_admin_password: ${{ secrets.TF_VAR_admin_password }}
   TF_VAR_db_admin_password: ${{ secrets.TF_VAR_db_admin_password }}
   TF_VAR_letsencrypt_email: ${{ secrets.TF_VAR_letsencrypt_email }}
@@ -48,7 +57,7 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Init (connect to remote state)
-        run: terraform init
+        run: terraform init -backend-config="key=$STATE_KEY"
 
       - name: Validate
         run: terraform validate
@@ -62,12 +71,12 @@ jobs:
 
       - name: Plan
         if: github.event_name == 'pull_request' || inputs.action == 'plan'
-        run: terraform plan
+        run: terraform plan -var-file="env/$TF_ENV.tfvars"
 
       - name: Apply
         if: inputs.action == 'apply'
-        run: terraform apply -auto-approve
+        run: terraform apply -auto-approve -var-file="env/$TF_ENV.tfvars"
 
       - name: Destroy
         if: inputs.action == 'destroy'
-        run: terraform destroy -auto-approve
+        run: terraform destroy -auto-approve -var-file="env/$TF_ENV.tfvars"

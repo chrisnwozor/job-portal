@@ -7,9 +7,9 @@ resource "azurerm_network_interface" "router" {
 
   ip_configuration {
     name                          = "ipconfig1"
-    subnet_id                     = azurerm_subnet.shared.id
+    subnet_id                     = module.network.subnet_shared_id
     private_ip_address_allocation = "Static"
-    private_ip_address            = "10.0.1.4"
+    private_ip_address            = module.network.router_ip
   }
 
   tags = local.common_tags
@@ -25,7 +25,14 @@ resource "azurerm_linux_virtual_machine" "router" {
   admin_password                  = var.admin_password
   disable_password_authentication = false
   network_interface_ids           = [azurerm_network_interface.router.id]
-  custom_data                     = base64encode(file("${path.module}/router-init.yaml"))
+
+  custom_data = base64encode(templatefile("${path.module}/router-init.yaml", {
+    web_prefix      = module.network.web_prefix
+    api_prefix      = module.network.api_prefix
+    appsvc_prefix   = module.network.appsvc_prefix
+    db_prefix       = module.network.db_prefix
+    postgres_prefix = module.network.postgres_prefix
+  }))
 
   os_disk {
     caching              = "ReadWrite"
@@ -68,7 +75,7 @@ resource "azurerm_network_interface" "api" {
 
   ip_configuration {
     name                          = "ipconfig1"
-    subnet_id                     = azurerm_subnet.api.id
+    subnet_id                     = module.network.subnet_api_id
     private_ip_address_allocation = "Dynamic"
 
   }

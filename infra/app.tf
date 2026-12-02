@@ -14,7 +14,7 @@
 #   location                  = azurerm_resource_group.lz.location
 #   resource_group_name       = azurerm_resource_group.lz.name
 #   service_plan_id           = azurerm_service_plan.app.id
-#   virtual_network_subnet_id = azurerm_subnet.appsvc.id
+#   virtual_network_subnet_id = module.network.subnet_appsvc_id
 #   https_only                = true
 
 #   identity {

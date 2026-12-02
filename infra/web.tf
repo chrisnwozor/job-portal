@@ -5,7 +5,7 @@ resource "azurerm_public_ip" "web" {
   resource_group_name = azurerm_resource_group.lz.name
   allocation_method   = "Static"
   sku                 = "Standard"
-  domain_name_label   = "jobportal-cn"
+  domain_name_label   = "jobportal-cn${local.name_suffix}"
   tags                = local.common_tags
 }
 
@@ -17,7 +17,7 @@ resource "azurerm_network_interface" "web" {
 
   ip_configuration {
     name                          = "ipconfig1"
-    subnet_id                     = azurerm_subnet.web.id
+    subnet_id                     = module.network.subnet_web_id
     private_ip_address_allocation = "Dynamic"
     public_ip_address_id          = azurerm_public_ip.web.id
   }
