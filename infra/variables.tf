@@ -48,5 +48,5 @@ variable "letsencrypt_email" {
 variable "letsencrypt_staging" {
   description = "true = test certificates (no rate limit, browser warning)"
   type        = bool
-  default     = true
+  default     = false
 }

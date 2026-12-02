@@ -103,3 +103,62 @@ resource "azurerm_monitor_metric_alert" "cpu_web" {
 
   tags = local.common_tags
 }
+
+
+resource "azurerm_application_insights" "main" {
+  name                = "appi-jobportal"
+  location            = azurerm_resource_group.lz.location
+  resource_group_name = azurerm_resource_group.lz.name
+  workspace_id        = azurerm_log_analytics_workspace.main.id
+  application_type    = "web"
+  tags                = local.common_tags
+}
+
+resource "azurerm_application_insights_standard_web_test" "home" {
+  name                    = "webtest-jobportal-home"
+  location                = azurerm_resource_group.lz.location
+  resource_group_name     = azurerm_resource_group.lz.name
+  application_insights_id = azurerm_application_insights.main.id
+  geo_locations           = ["us-va-ash-azr", "us-il-ch1-azr", "us-ca-sjc-azr"]
+  frequency               = 300
+  timeout                 = 30
+  enabled                 = true
+
+  request {
+    url = "https://${azurerm_public_ip.web.fqdn}"
+  }
+
+  validation_rules {
+    expected_status_code = 200
+    ssl_check_enabled    = true
+  }
+
+  tags = merge(local.common_tags, {
+    "hidden-link:${azurerm_application_insights.main.id}" = "Resource"
+  })
+}
+
+resource "azurerm_monitor_metric_alert" "site_down" {
+  name                = "alert-site-down"
+  resource_group_name = azurerm_resource_group.lz.name
+  scopes = [
+    azurerm_application_insights_standard_web_test.home.id,
+    azurerm_application_insights.main.id
+  ]
+  description = "Job portal failed the availability test from 2 or more locations"
+  severity    = 1
+  frequency   = "PT1M"
+  window_size = "PT5M"
+
+  application_insights_web_test_location_availability_criteria {
+    web_test_id           = azurerm_application_insights_standard_web_test.home.id
+    component_id          = azurerm_application_insights.main.id
+    failed_location_count = 2
+  }
+
+  action {
+    action_group_id = azurerm_monitor_action_group.main.id
+  }
+
+  tags = local.common_tags
+}
