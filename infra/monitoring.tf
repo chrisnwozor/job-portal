@@ -67,3 +67,39 @@ resource "azurerm_monitor_data_collection_rule_association" "web" {
   target_resource_id      = azurerm_linux_virtual_machine.web.id
   data_collection_rule_id = azurerm_monitor_data_collection_rule.linux.id
 }
+
+resource "azurerm_monitor_action_group" "main" {
+  name                = "ag-jobportal"
+  resource_group_name = azurerm_resource_group.lz.name
+  short_name          = "jobportal"
+
+  email_receiver {
+    name          = "email-chris"
+    email_address = var.letsencrypt_email
+  }
+
+  tags = local.common_tags
+}
+
+resource "azurerm_monitor_metric_alert" "cpu_web" {
+  name                = "alert-cpu-vm-web"
+  resource_group_name = azurerm_resource_group.lz.name
+  scopes              = [azurerm_linux_virtual_machine.web.id]
+  description         = "CPU on vm-web is above 80% for 5 minutes"
+  severity            = 2
+  frequency           = "PT1M"
+  window_size         = "PT5M"
+
+  criteria {
+    metric_namespace = "Microsoft.Compute/virtualMachines"
+    metric_name      = "Percentage CPU"
+    aggregation      = "Average"
+    operator         = "GreaterThan"
+    threshold        = 80
+  }
+  action {
+    action_group_id = azurerm_monitor_action_group.main.id
+  }
+
+  tags = local.common_tags
+}
